@@ -4,7 +4,7 @@ Teknoloji ürünlerinin fiyatlarını takip eder. Fiyat düşünce Telegram'dan 
 
 ## Nasıl çalışır
 - **Akakçe** (ana kaynak): her saat taranır. Teknosa, Vatan, Hepsiburada, Trendyol, Amazon, n11, idefix, Turkcell Pasaj, Troy, Gürgençler ve marka mağazaları dahil yüzlerce mağazanın fiyatı buradan gelir.
-- **Mağazalar** (6 saatte bir doğrudan): MediaMarkt, n11, Trendyol, Hepsiburada, Amazon TR, Teknosa, Vatan, Pazarama, PttAVM, Çiçeksepeti, idefix, İtopya, İncehesap. Sitenin robots.txt dosyası izin vermiyorsa o mağaza atlanır, fiyatları Akakçe'den gelmeye devam eder.
+- **Mağazalar** (90 dakikada bir doğrudan): MediaMarkt, n11, Trendyol, Hepsiburada, Amazon TR, Teknosa, Vatan, Pazarama, PttAVM, Çiçeksepeti, idefix, İtopya, İncehesap. Sitenin robots.txt dosyası izin vermiyorsa o mağaza atlanır, fiyatları Akakçe'den gelmeye devam eder.
 - **Kategoriler**: Cep Telefonu, Bilgisayar, TV, Tablet, Klima, Beyaz Eşya, Apple Aksesuar, Saat (aranan kelimeler config.yaml dosyasında).
 - **Sahte indirim koruması**: yeni fiyat, son 14 günün ortanca fiyatıyla karşılaştırılır. Önce zam yapılıp sonra "indirim" diye eski fiyata dönülmesi bildirim tetiklemez.
 

@@ -5,7 +5,7 @@ telegram:
 
 tarama:
   akakce_aralik_dakika: 120      # Akakçe kaç dakikada bir taransın (çok sık olursa engelliyor)
-  magaza_aralik_dakika: 360      # Mağazalar (Trendyol, n11...) kaç dakikada bir
+  magaza_aralik_dakika: 90       # Mağazalar (Hepsiburada, Teknosa...) kaç dakikada bir
   akakce_sayfa: 1                # Her arama için kaç sayfa
   istek_arasi_saniye: [8, 16]    # Aynı siteye iki istek arası bekleme (rastgele)
   robots_kontrol: true           # Sitenin robots.txt kurallarına uy
@@ -15,7 +15,7 @@ bildirim:
   min_dusus_yuzde: 5             # En az %5 düşüş
   min_dusus_tl: 300              # ve en az 300 TL düşüş
   tekrar_bekleme_saat: 12        # Aynı ürün için tekrar bildirim aralığı
-  isinma_saat: 6                 # Yeni görülen ürün için ilk 6 saat bildirim yok (fiyatını öğrenir)
+  isinma_saat: 2                 # Yeni görülen ürün için ilk 2 saat bildirim yok (fiyatını öğrenir)
   en_ucuz_tolerans_yuzde: 3      # Başka mağazada %3'ten fazla ucuzsa bildirim atma
   sessiz_saatler: [1, 8]         # 01:00-08:00 arası bildirimleri biriktir, sabah gönder ([] = kapalı)
 
