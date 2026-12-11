@@ -20,7 +20,7 @@ from urllib.parse import quote_plus
 import yaml
 
 from db import DB
-from fetcher import Fetcher, RobotsBlocked
+from fetcher import Blocked, Fetcher, RobotsBlocked
 from matcher import has_word, norm, same_product
 from parsers import parse_listing, parse_offers
 from stores import AGGREGATORS, OTHER_STORES, STORES, all_store_aliases
@@ -52,6 +52,7 @@ class Bot:
         tok = (self.cfg.get("telegram") or {}).get("token") or os.environ.get("TELEGRAM_TOKEN", "")
         self.tg = Telegram(tok, self.db, (self.cfg.get("telegram") or {}).get("chat_id")) if tok and not dry else None
         self.scan_lock = threading.Lock()
+        self.backoff = {}
         self.last_scan = {}
 
     # ---------------- ayarlar ----------------
@@ -117,13 +118,21 @@ class Bot:
                 n, a = self.scan_query(source_key, src, cat, query, page)
                 total += n
                 alerts += a
-            except RobotsBlocked as e:
+            except RobotsBlocked:
                 self.db.health_set(source_key, False, 0, "robots.txt izin vermiyor")
+                return alerts
+            except Blocked as e:
+                # Siteyi zorlamıyoruz: bu turu bırak, bekleme süresini uzat
+                self.backoff[source_key] = min(self.backoff.get(source_key, 1) * 2, 16)
+                self.db.health_set(source_key, False, total, f"{e} · {self.backoff[source_key]}x yavaşlatıldı")
+                log.warning("%s engelledi, tur bırakıldı (yavaşlatma %sx)", source_key, self.backoff[source_key])
                 return alerts
             except Exception as e:
                 errors.append(f"{query}: {e}")
                 log.warning("%s '%s' hata: %s", source_key, query, e)
         ok = total > 0
+        if ok:
+            self.backoff[source_key] = 1
         self.db.health_set(source_key, ok, total, "; ".join(errors[:2]) if errors else ("" if ok else "ürün bulunamadı"))
         return alerts
 
@@ -346,7 +355,8 @@ class Bot:
             now = time.time()
             self.flush_queue()
             if not self.paused:
-                do_ak, do_st = now - last_ak >= ak_every, now - last_st >= st_every
+                do_ak = now - last_ak >= ak_every * self.backoff.get("akakce", 1)
+                do_st = now - last_st >= st_every
                 if do_ak or do_st:
                     try:
                         self.run_cycle(akakce=do_ak, stores=do_st)

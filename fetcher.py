@@ -29,6 +29,11 @@ class RobotsBlocked(FetchError):
     pass
 
 
+class Blocked(FetchError):
+    """403/429: site bizi geçici olarak engelledi."""
+    pass
+
+
 class Fetcher:
     def __init__(self, delay=(4, 9), respect_robots=True, timeout=25):
         self.delay = delay
@@ -71,22 +76,23 @@ class Fetcher:
             return True
         p = urlparse(url)
         key = f"{p.scheme}://{p.netloc}"
-        rp = self._robots.get(key)
-        if rp is None:
+        cached = self._robots.get(key)
+        if cached is None or time.time() - cached[1] > 12 * 3600:
             rp = robotparser.RobotFileParser()
             try:
                 r = self._session().get(key + "/robots.txt", timeout=self.timeout)
-                if r.status_code in (401, 403):
-                    rp.disallow_all = True
-                elif r.status_code >= 400:
-                    rp.allow_all = True
-                else:
-                    rp.parse(r.text.splitlines())
             except Exception as e:
-                log.warning("robots.txt okunamadı %s: %s", key, e)
+                raise FetchError(f"bağlanılamadı: {str(e)[:80]}")
+            if r.status_code in (401, 403, 429):
+                # Bot koruması: robots yasağı değil, IP geçici engellenmiş olabilir
+                raise Blocked(f"site erişimi engelledi (HTTP {r.status_code}), sonra tekrar denenecek")
+            if r.status_code >= 400:
                 rp.allow_all = True
-            self._robots[key] = rp
-        return rp.can_fetch("*", url)
+            else:
+                rp.parse(r.text.splitlines())
+            cached = (rp, time.time())
+            self._robots[key] = cached
+        return cached[0].can_fetch("*", url)
 
     def get(self, url, retries=2):
         if not self.allowed(url):
@@ -101,9 +107,12 @@ class Fetcher:
                     self._last[domain] = time.time()
                     if r.status_code == 200 and len(r.text) > 500:
                         return r.text
-                    err = FetchError(f"HTTP {r.status_code}")
                     if r.status_code in (403, 429):
-                        time.sleep(20 * (attempt + 1))
+                        raise Blocked(f"site erişimi engelledi (HTTP {r.status_code})")
+                    err = FetchError(f"HTTP {r.status_code}")
+                except Blocked:
+                    self._last[domain] = time.time()
+                    raise
                 except Exception as e:
                     self._last[domain] = time.time()
                     err = FetchError(str(e)[:150])

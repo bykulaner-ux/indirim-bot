@@ -4,10 +4,10 @@ telegram:
   chat_id: ""      # Boş bırak: bota ilk /start yazan kişi sahip olur
 
 tarama:
-  akakce_aralik_dakika: 60       # Akakçe kaç dakikada bir taransın
+  akakce_aralik_dakika: 120      # Akakçe kaç dakikada bir taransın (çok sık olursa engelliyor)
   magaza_aralik_dakika: 360      # Mağazalar (Trendyol, n11...) kaç dakikada bir
   akakce_sayfa: 1                # Her arama için kaç sayfa
-  istek_arasi_saniye: [4, 9]     # Aynı siteye iki istek arası bekleme (rastgele)
+  istek_arasi_saniye: [8, 16]    # Aynı siteye iki istek arası bekleme (rastgele)
   robots_kontrol: true           # Sitenin robots.txt kurallarına uy
   kapali_magazalar: [n11, trendyol, pazarama, ciceksepeti, idefix, itopya, incehesap]  # robots.txt kapalı ya da okunamıyor → Akakçe üzerinden
 
