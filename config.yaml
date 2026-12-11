@@ -1,0 +1,79 @@
+# ============ İNDİRİM BOTU AYARLARI ============
+telegram:
+  token: ""        # Boş bırak: token VPS'te .env dosyasında (install.sh yazar)
+  chat_id: ""      # Boş bırak: bota ilk /start yazan kişi sahip olur
+
+tarama:
+  akakce_aralik_dakika: 60       # Akakçe kaç dakikada bir taransın
+  magaza_aralik_dakika: 360      # Mağazalar (Trendyol, n11...) kaç dakikada bir
+  akakce_sayfa: 1                # Her arama için kaç sayfa
+  istek_arasi_saniye: [4, 9]     # Aynı siteye iki istek arası bekleme (rastgele)
+  robots_kontrol: true           # Sitenin robots.txt kurallarına uy
+  kapali_magazalar: []           # Örn: [amazon, hepsiburada]
+
+bildirim:
+  min_dusus_yuzde: 5             # En az %5 düşüş
+  min_dusus_tl: 300              # ve en az 300 TL düşüş
+  tekrar_bekleme_saat: 12        # Aynı ürün için tekrar bildirim aralığı
+  sessiz_saatler: [1, 8]         # 01:00-08:00 arası bildirimleri biriktir, sabah gönder ([] = kapalı)
+
+# Her kategori: Akakçe'de aranan kelimeler + mağazalarda aranan kısa liste.
+# min_fiyat: bunun altındakiler aksesuar sayılıp atlanır.
+# haric: başlığında bu kelimeler geçen ürünler atlanır.
+kategoriler:
+  telefon:
+    ad: "📱 Cep Telefonu"
+    akakce: [iphone 17, iphone 16, iphone 15, samsung galaxy s25, samsung galaxy a56, samsung galaxy z, xiaomi 15, redmi note 14, poco, honor, oppo reno]
+    magaza: [iphone, samsung galaxy, xiaomi]
+    min_fiyat: 4000
+    haric: [kılıf, kilif, ekran koruyucu, cam, şarj, sarj, kablo, adaptör, tutucu, yenilenmiş, yenilenmis, teşhir, outlet, kapak, kordon]
+    akakce_kategori: [cep-telefonu]
+
+  bilgisayar:
+    ad: "💻 Bilgisayar"
+    akakce: [macbook air, macbook pro, mac mini, monster notebook, lenovo laptop, asus laptop, hp laptop, msi laptop, oyun bilgisayarı, casper excalibur]
+    magaza: [macbook, laptop, notebook]
+    min_fiyat: 9000
+    haric: [çanta, canta, kılıf, kilif, stand, soğutucu, sogutucu, adaptör, klavye koruyucu, yenilenmiş, yenilenmis]
+
+  tv:
+    ad: "📺 Televizyon"
+    akakce: [samsung tv, lg oled, lg tv, tcl tv, philips tv, sony tv, vestel tv, xiaomi tv, 55 inç tv, 65 inç tv]
+    magaza: [televizyon, oled tv]
+    min_fiyat: 5000
+    haric: [askı, aparat, kumanda, ünite, sehpa, kablo, uydu alıcı]
+
+  tablet:
+    ad: "📲 Tablet"
+    akakce: [ipad, ipad air, ipad pro, ipad mini, samsung galaxy tab, xiaomi pad, lenovo tab, honor pad]
+    magaza: [ipad, tablet]
+    min_fiyat: 3000
+    haric: [kılıf, kilif, kalem, klavye, ekran koruyucu, cam, stand, yenilenmiş, yenilenmis]
+
+  klima:
+    ad: "❄️ Klima"
+    akakce: [inverter klima, daikin klima, mitsubishi klima, arçelik klima, samsung klima, lg klima, vestel klima, baymak klima]
+    magaza: [klima]
+    min_fiyat: 10000
+    haric: [kumanda, montaj, filtre, askı, gaz]
+
+  beyaz_esya:
+    ad: "🧺 Beyaz Eşya"
+    akakce: [buzdolabı, no frost buzdolabı, çamaşır makinesi, bulaşık makinesi, kurutma makinesi, ankastre fırın, derin dondurucu]
+    magaza: [buzdolabı, çamaşır makinesi, bulaşık makinesi]
+    min_fiyat: 8000
+    haric: [hortum, filtre, conta, yedek parça, kapak, raf, sehpa, deterjan]
+
+  apple_aksesuar:
+    ad: "🍏 Apple Aksesuar"
+    akakce: [airpods pro, airpods 4, airpods max, apple pencil, magic keyboard, magic mouse, magsafe şarj, airtag, apple 20w adaptör]
+    magaza: [airpods, apple pencil]
+    min_fiyat: 500
+    haric: [kılıf, kilif, uyumlu, muadil, replika, silikon, compatible, for apple]
+
+  saat:
+    ad: "⌚ Saat"
+    akakce: [apple watch, samsung galaxy watch, huawei watch, garmin, amazfit, xiaomi watch, casio kol saati, seiko kol saati]
+    magaza: [apple watch, akıllı saat]
+    min_fiyat: 1500
+    haric: [kordon, kayış, kayis, kılıf, kilif, ekran koruyucu, şarj, sarj, uyumlu, muadil]
