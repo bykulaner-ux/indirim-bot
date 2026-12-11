@@ -144,8 +144,12 @@ class Bot:
             with ThreadPoolExecutor(max_workers=max(1, len(work))) as ex:
                 futs = [ex.submit(self.scan_source, k, s, j) for k, (s, j) in work.items()]
                 alerts = [a for f in futs for a in f.result()]
-            log.info("Tarama bitti: %d fırsat", len(alerts))
-            for a in alerts:
+            uniq = []
+            for a in sorted(alerts, key=lambda x: x[2]["price"]):
+                if not any(u[1] == a[1] and same_product(u[2]["title"], a[2]["title"]) for u in uniq):
+                    uniq.append(a)
+            log.info("Tarama bitti: %d fırsat (%d tekil)", len(alerts), len(uniq))
+            for a in uniq:
                 self.notify(*a)
         finally:
             self.scan_lock.release()
@@ -154,6 +158,10 @@ class Bot:
     def check_drop(self, pid, prev, price):
         if prev is None or price >= prev:
             return None
+        row = self.db.q("SELECT first_seen FROM products WHERE id=?", (pid,), one=True)
+        age_h = (time.time() - row["first_seen"]) / 3600 if row else 0
+        if age_h < self.cfg["bildirim"].get("isinma_saat", 6):
+            return None  # yeni takip edilen ürün: önce fiyatını öğren
         base = self.db.baseline(pid, prev) or prev
         drop = base - price
         pct = drop / base * 100
@@ -165,7 +173,8 @@ class Bot:
             return None
         low = self.db.low30(pid)
         self.db.add_alert(pid, price)
-        return {"base": base, "drop": drop, "pct": pct, "low30": low is None or price <= low}
+        return {"base": base, "drop": drop, "pct": pct,
+                "low30": age_h >= 24 * 7 and (low is None or price <= low), "age_d": age_h / 24}
 
     # ---------------- bildirim ----------------
     def compare(self, cat, title, exclude_url):
@@ -183,7 +192,7 @@ class Bot:
                  f"<b>{esc(it['title'])}</b>",
                  f"💰 {tl(a['base'])} → <b>{tl(it['price'])}</b>  (−%{a['pct']:.1f} · −{tl(a['drop'])})"]
         if a["low30"]:
-            lines.append("📉 Son 30 günün en düşük fiyatı")
+            lines.append(f"📉 Son {min(30, int(a['age_d']))} günün en düşük fiyatı")
         if a["pct"] >= 60:
             lines.append("⚠️ Çok büyük düşüş: hatalı fiyat ya da 2. el satıcı olabilir, kontrol et")
         offers = []
@@ -200,6 +209,10 @@ class Bot:
             if s and p and (s not in best or p < best[s][0]):
                 best[s] = (p, u)
         ranked = sorted(best.items(), key=lambda x: x[1][0])[:5]
+        tol = 1 - self.cfg["bildirim"].get("en_ucuz_tolerans_yuzde", 3) / 100
+        if ranked and ranked[0][1][0] < it["price"] * tol:
+            log.info("Atlandı (başka yerde daha ucuz): %s %s < %s", it["title"], ranked[0][1][0], it["price"])
+            return
         if ranked:
             lines.append("")
             medals = ["🏆", "2.", "3.", "4.", "5."]

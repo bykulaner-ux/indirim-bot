@@ -15,6 +15,8 @@ bildirim:
   min_dusus_yuzde: 5             # En az %5 düşüş
   min_dusus_tl: 300              # ve en az 300 TL düşüş
   tekrar_bekleme_saat: 12        # Aynı ürün için tekrar bildirim aralığı
+  isinma_saat: 6                 # Yeni görülen ürün için ilk 6 saat bildirim yok (fiyatını öğrenir)
+  en_ucuz_tolerans_yuzde: 3      # Başka mağazada %3'ten fazla ucuzsa bildirim atma
   sessiz_saatler: [1, 8]         # 01:00-08:00 arası bildirimleri biriktir, sabah gönder ([] = kapalı)
 
 # Her kategori: Akakçe'de aranan kelimeler + mağazalarda aranan kısa liste.
