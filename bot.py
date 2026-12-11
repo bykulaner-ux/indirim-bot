@@ -253,9 +253,13 @@ class Bot:
         def _status(arg):
             c = self.db.counts()
             lines = [f"<b>Durum</b> {'⏸ duraklatıldı' if self.paused else '▶️ çalışıyor'}",
+                     "Akakçe üzerinden: n11, Trendyol, Pazarama, idefix, Çiçeksepeti ve yüzlerce mağaza",
                      f"Ürün: {c['p']} · fiyat kaydı: {c['pr']} · bildirim: {c['a']}",
                      f"Eşik: %{self.min_pct:g} ve {tl(self.min_tl)}", ""]
+            off = set(self.cfg["tarama"].get("kapali_magazalar") or [])
             for h in self.db.health_all():
+                if h["source"] in off:
+                    continue
                 ago = int((time.time() - h["ts"]) / 60)
                 name = (AGGREGATORS.get(h["source"]) or STORES.get(h["source"]) or {}).get("name", h["source"])
                 lines.append(f"{'✅' if h['ok'] else '❌'} {name}: {h['items']} ürün, {ago} dk önce"
