@@ -18,7 +18,7 @@ PRICE_RES = [
     re.compile(NUM + r"\s*(?:TL|₺)"),
 ]
 INSTALLMENT_BEFORE = re.compile(r"(aylık|taksit|\d+\s*[xX]\s*$|peşin fiyatına|kargo|puan|indirim\s*$|tasarruf)", re.I)
-INSTALLMENT_AFTER = re.compile(r"^\s*[*]?\s*(?:[xX]\s*\d+|/\s*ay|’?\s*den\s+başlayan|\d+\s*ay\b|taksit|indirim|tasarruf|kazan|puan)", re.I)
+INSTALLMENT_AFTER = re.compile(r"^\s*[*]?\s*(?:[xX]\s*\d+|/\s*ay|['’]?\s*(?:den|dan)\s+başlayan|['’]?\s*(?:ye|ya|e|a)\s+(?:varan|kadar)|\d+\s*ay\b|taksit|indirim|tasarruf|kazan|puan|takas|hediye)", re.I)
 
 
 def _clean(text):
@@ -151,6 +151,9 @@ def from_embedded_json(soup, base_url, product_re):
 
 # ---------- HTML kart sezgisi ----------
 
+BAD_TITLE = re.compile(r"görüntüleniyor|sepete ekle|favorilere|karşılaştır|incele|tükendi|kargo", re.I)
+
+
 def from_cards(soup, base_url, product_re):
     rx = re.compile(product_re)
     anchors = {}
@@ -179,12 +182,17 @@ def from_cards(soup, base_url, product_re):
         title_candidates = []
         for x in alist:
             title_candidates += [x.get("title") or "", x.get_text(" ", strip=True)]
-        for img in card.find_all("img"):
-            title_candidates.append(img.get("alt") or "")
-        for h in card.find_all(["h2", "h3", "h4"]):
-            title_candidates.append(h.get_text(" ", strip=True))
+        for h in card.find_all(["h2", "h3", "h4", "p"]):
+            if h.find("a") is None or h.find_parent("a"):
+                title_candidates.append(h.get_text(" ", strip=True))
+
+        def ok(t):
+            return 8 <= len(t) <= 220 and not prices_in_text(t) and not BAD_TITLE.search(t)
         title_candidates = [re.sub(r"\s+", " ", t).strip() for t in title_candidates]
-        title_candidates = [t for t in title_candidates if 8 <= len(t) <= 220 and not prices_in_text(t)]
+        title_candidates = [t for t in title_candidates if ok(t)]
+        if not title_candidates:
+            alts = [re.sub(r"\s+", " ", img.get("alt") or "").strip() for img in card.find_all("img")]
+            title_candidates = [t for t in alts if ok(t)]
         if not title_candidates:
             continue
         title = max(title_candidates, key=len)
@@ -197,9 +205,9 @@ def parse_listing(html, base_url, product_re):
     soup = BeautifulSoup(html, "lxml")
     rx = re.compile(product_re)
     merged = {}
-    for src in (from_cards(soup, base_url, product_re),
+    for src in ([i for i in from_jsonld(soup, base_url) if i["url"] and rx.search(i["url"])],
                 from_embedded_json(soup, base_url, product_re),
-                [i for i in from_jsonld(soup, base_url) if i["url"] and rx.search(i["url"])]):
+                from_cards(soup, base_url, product_re)):
         for it in src:
             key = it["url"].split("?")[0]
             if key not in merged:

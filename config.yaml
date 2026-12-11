@@ -9,7 +9,7 @@ tarama:
   akakce_sayfa: 1                # Her arama için kaç sayfa
   istek_arasi_saniye: [4, 9]     # Aynı siteye iki istek arası bekleme (rastgele)
   robots_kontrol: true           # Sitenin robots.txt kurallarına uy
-  kapali_magazalar: []           # Örn: [amazon, hepsiburada]
+  kapali_magazalar: [n11, trendyol, pazarama, ciceksepeti, idefix, itopya, incehesap]  # robots.txt kapalı ya da okunamıyor → Akakçe üzerinden
 
 bildirim:
   min_dusus_yuzde: 5             # En az %5 düşüş
