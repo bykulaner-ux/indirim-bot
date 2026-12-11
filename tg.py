@@ -36,6 +36,30 @@ class Telegram:
                       disable_web_page_preview=True)
             time.sleep(0.4)
 
+    @property
+    def channel_id(self):
+        return self.db.get("channel_id", "") or ""
+
+    def handle_channel_post(self, post):
+        text = (post.get("text") or "").strip().lower()
+        chat = post.get("chat") or {}
+        cid, title = str(chat.get("id", "")), chat.get("title", "kanal")
+        if not text.startswith("/bagla"):
+            return
+        if self.channel_id and self.channel_id != cid:
+            self.send("Bu bot zaten başka bir kanala bağlı. 🔒", chat_id=cid)
+            return
+        self.db.set("channel_id", cid)
+        self.db.set("channel_title", title)
+        self.send("✅ Kanal bağlandı! Fiyat düşüşleri artık burada paylaşılacak.", chat_id=cid)
+        if self.chat_id:
+            self.send(f"📢 <b>{title}</b> kanalı bağlandı. Fırsatlar artık oraya gidiyor.\n"
+                      "Kaldırmak için: /kanal_kaldir")
+
+    def send_deal(self, text):
+        """Fırsat mesajı: kanal bağlıysa kanala, değilse sahibine."""
+        self.send(text, chat_id=self.channel_id or None)
+
     def command(self, name):
         def deco(fn):
             self.handlers[name] = fn
@@ -49,6 +73,10 @@ class Telegram:
             for u in res.get("result", []):
                 offset = u["update_id"] + 1
                 self.db.set("tg_offset", offset)
+                cpost = u.get("channel_post")
+                if cpost:
+                    self.handle_channel_post(cpost)
+                    continue
                 msg = u.get("message") or {}
                 text = (msg.get("text") or "").strip()
                 cid = str((msg.get("chat") or {}).get("id", ""))

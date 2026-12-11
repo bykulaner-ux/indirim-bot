@@ -247,15 +247,15 @@ class Bot:
         if self.quiet_now():
             self.db.enqueue(text)
         else:
-            self.tg.send(text)
+            self.tg.send_deal(text)
 
     def flush_queue(self):
         if self.tg and not self.quiet_now():
             msgs = self.db.dequeue_all()
             if msgs:
-                self.tg.send(f"🌅 Gece biriken {len(msgs)} fırsat:")
+                self.tg.send_deal(f"🌅 Gece biriken {len(msgs)} fırsat:")
                 for m in msgs:
-                    self.tg.send(m)
+                    self.tg.send_deal(m)
 
     # ---------------- Telegram komutları ----------------
     def register_commands(self):
@@ -269,7 +269,7 @@ class Bot:
         def _help(arg):
             return ("<b>Komutlar</b>\n/durum – kaynaklar ve son tarama\n/ara iphone 16 – en ucuz nerede\n"
                     "/esik 7 500 – en az %7 ve 500 TL düşüşte haber ver\n/tara – şimdi tara\n"
-                    "/magazalar – takip edilen siteler\n/duraklat · /devam")
+                    "/magazalar – takip edilen siteler\n/kanal – fırsat kanalı ayarı\n/duraklat · /devam")
 
         @tg.command("durum")
         def _status(arg):
@@ -329,6 +329,19 @@ class Bot:
                 return "Zaten tarıyorum, biraz bekle."
             threading.Thread(target=self.run_cycle, daemon=True).start()
             return "🔄 Tarama başladı (birkaç dakika sürer)."
+
+        @tg.command("kanal")
+        def _channel(arg):
+            if tg.channel_id:
+                return (f"📢 Bağlı kanal: <b>{esc(self.db.get('channel_title', ''))}</b>\n"
+                        "Kaldırmak için: /kanal_kaldir")
+            return ("Kanal bağlı değil.\n1) Telegram'da kanal aç\n2) Bu botu kanala yönetici ekle "
+                    "(mesaj gönderme izni)\n3) Kanala <code>/bagla</code> yaz")
+
+        @tg.command("kanal_kaldir")
+        def _channel_off(arg):
+            self.db.set("channel_id", "")
+            return "Kanal bağlantısı kaldırıldı. Fırsatlar yine sana özelden gelecek."
 
         @tg.command("magazalar")
         def _stores(arg):
